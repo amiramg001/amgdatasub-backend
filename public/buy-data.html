@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buy Data</title>
+<style>
+/* Same styles as airtime page */
+</style>
+</head>
+<body>
+
+<header><h2>Buy Data</h2></header>
+<div class="container">
+    <div class="card">
+        <h3>Quick Data Purchase</h3>
+        <input type="password" id="quickActionPin" placeholder="Transaction PIN">
+        <button onclick="quickPay('data','MTN','1GB')">MTN 1GB</button>
+        <button onclick="quickPay('data','GLO','2GB')">GLO 2GB</button>
+        <button onclick="quickPay('data','AIRTEL','1.5GB')">AIRTEL 1.5GB</button>
+    </div>
+</div>
+
+<script>
+const jwtToken = localStorage.getItem('jwtToken');
+let walletBalance = parseFloat(localStorage.getItem('walletBalance')) || 0;
+
+async function quickPay(service,provider,amount){
+    const pin=document.getElementById('quickActionPin').value.trim();
+    if(!pin){ alert('Enter Transaction PIN'); return; }
+
+    const verifyRes=await fetch('http://localhost:3000/api/verify-pin',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${jwtToken}`},
+        body:JSON.stringify({pin})
+    });
+    const verifyData=await verifyRes.json();
+    if(!verifyData.success){ alert('Invalid PIN'); return; }
+
+    if(walletBalance<amount){ alert('Insufficient balance'); return; }
+    walletBalance-=amount; localStorage.setItem('walletBalance',walletBalance);
+
+    const res=await fetch(`http://localhost:3000/api/pay/${service}`,{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':`Bearer ${jwtToken}`},
+        body:JSON.stringify({provider,amount})
+    });
+    const data=await res.json();
+    if(!data.success){ walletBalance+=amount; localStorage.setItem('walletBalance',walletBalance); alert(`${service} payment failed: ${data.message}`);}
+    else alert(`${service} payment successful!`);
+}
+</script>
+
+</body>
+</html>

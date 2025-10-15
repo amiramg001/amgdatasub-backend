@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Amg Data Sub</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #4b0082, #8a2be2);
+    color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .container {
+    background: #1a1a1a;
+    padding: 30px;
+    border-radius: 12px;
+    width: 400px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.5);
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 20px;
+    color: #f0f0f0;
+  }
+
+  label {
+    display: block;
+    margin-top: 10px;
+    font-weight: bold;
+  }
+
+  input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 5px;
+    border-radius: 6px;
+    border: none;
+  }
+
+  button {
+    margin-top: 20px;
+    width: 100%;
+    padding: 12px;
+    background: #8a2be2;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  button:hover {
+    background: #4b0082;
+  }
+
+  .switch-form {
+    text-align: center;
+    margin-top: 15px;
+    cursor: pointer;
+    color: #8a2be2;
+  }
+
+  .message {
+    margin-top: 10px;
+    text-align: center;
+    font-weight: bold;
+  }
+
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- LOGIN FORM -->
+  <form id="loginForm">
+    <h2>Login</h2>
+    <label for="loginEmail">Email</label>
+    <input type="email" id="loginEmail" name="email" required>
+
+    <label for="loginPassword">Password</label>
+    <input type="password" id="loginPassword" name="password" required>
+
+    <button type="submit">Login</button>
+    <div class="switch-form" id="toRegister">Don't have an account? Register</div>
+    <div class="switch-form" id="toForgot">Forgot Password?</div>
+    <div class="message" id="loginMessage"></div>
+  </form>
+
+  <!-- REGISTER FORM -->
+  <form id="registerForm" class="hidden">
+    <h2>Register</h2>
+    <label for="registerName">Full Name</label>
+    <input type="text" id="registerName" name="name" required>
+
+    <label for="registerEmail">Email</label>
+    <input type="email" id="registerEmail" name="email" required>
+
+    <label for="registerPassword">Password</label>
+    <input type="password" id="registerPassword" name="password" required>
+
+    <button type="submit">Register</button>
+    <div class="switch-form" id="toLoginFromRegister">Already have an account? Login</div>
+    <div class="message" id="registerMessage"></div>
+  </form>
+
+  <!-- FORGOT PASSWORD FORM -->
+  <form id="forgotForm" class="hidden">
+    <h2>Forgot Password</h2>
+    <label for="forgotEmail">Email</label>
+    <input type="email" id="forgotEmail" name="email" required>
+
+    <button type="submit">Send OTP</button>
+    <div class="switch-form" id="toLoginFromForgot">Back to Login</div>
+    <div class="message" id="forgotMessage"></div>
+  </form>
+
+  <!-- RESET PASSWORD FORM -->
+  <form id="resetForm" class="hidden">
+    <h2>Reset Password</h2>
+    <label for="resetOtp">OTP</label>
+    <input type="text" id="resetOtp" name="otp" required>
+
+    <label for="resetPassword">New Password</label>
+    <input type="password" id="resetPassword" name="password" required>
+
+    <label for="confirmResetPassword">Confirm Password</label>
+    <input type="password" id="confirmResetPassword" name="confirmPassword" required>
+
+    <button type="submit">Reset Password</button>
+    <div class="switch-form" id="toLoginFromReset">Back to Login</div>
+    <div class="message" id="resetMessage"></div>
+  </form>
+
+</div>
+
+<script>
+  // FORM SWITCHING
+  const loginForm = document.getElementById('loginForm');
+  const registerForm = document.getElementById('registerForm');
+  const forgotForm = document.getElementById('forgotForm');
+  const resetForm = document.getElementById('resetForm');
+
+  document.getElementById('toRegister').onclick = () => { loginForm.classList.add('hidden'); registerForm.classList.remove('hidden'); };
+  document.getElementById('toLoginFromRegister').onclick = () => { registerForm.classList.add('hidden'); loginForm.classList.remove('hidden'); };
+  document.getElementById('toForgot').onclick = () => { loginForm.classList.add('hidden'); forgotForm.classList.remove('hidden'); };
+  document.getElementById('toLoginFromForgot').onclick = () => { forgotForm.classList.add('hidden'); loginForm.classList.remove('hidden'); };
+  document.getElementById('toLoginFromReset').onclick = () => { resetForm.classList.add('hidden'); loginForm.classList.remove('hidden'); };
+
+  // BACKEND CONNECTIONS
+  const apiBase = 'http://localhost:5000/api';
+
+  // LOGIN
+  loginForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('loginEmail').value;
+    const password = document.getElementById('loginPassword').value;
+    const message = document.getElementById('loginMessage');
+
+    try {
+      const res = await fetch(`${apiBase}/login`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email, password})
+      });
+      const data = await res.json();
+      if(res.ok){
+        message.style.color = 'green';
+        message.textContent = 'Login successful!';
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+      } else {
+        message.style.color = 'red';
+        message.textContent = data.message;
+      }
+    } catch(err){
+      message.style.color = 'red';
+      message.textContent = 'Server error!';
+    }
+  });
+
+  // REGISTER
+  registerForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('registerName').value;
+    const email = document.getElementById('registerEmail').value;
+    const password = document.getElementById('registerPassword').value;
+    const message = document.getElementById('registerMessage');
+
+    try {
+      const res = await fetch(`${apiBase}/register`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({name, email, password})
+      });
+      const data = await res.json();
+      if(res.ok){
+        message.style.color = 'green';
+        message.textContent = 'Registration successful!';
+        setTimeout(() => window.location.href = 'dashboard.html', 1000);
+      } else {
+        message.style.color = 'red';
+        message.textContent = data.message;
+      }
+    } catch(err){
+      message.style.color = 'red';
+      message.textContent = 'Server error!';
+    }
+  });
+
+  // FORGOT PASSWORD
+  forgotForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const email = document.getElementById('forgotEmail').value;
+    const message = document.getElementById('forgotMessage');
+
+    try {
+      const res = await fetch(`${apiBase}/forgot-password`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({email})
+      });
+      const data = await res.json();
+      message.style.color = res.ok ? 'green' : 'red';
+      message.textContent = data.message;
+
+      if(res.ok) {
+        setTimeout(() => {
+          forgotForm.classList.add('hidden');
+          resetForm.classList.remove('hidden');
+        }, 1000);
+      }
+    } catch(err){
+      message.style.color = 'red';
+      message.textContent = 'Server error!';
+    }
+  });
+
+  // RESET PASSWORD
+  resetForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const otp = document.getElementById('resetOtp').value;
+    const password = document.getElementById('resetPassword').value;
+    const confirmPassword = document.getElementById('confirmResetPassword').value;
+    const message = document.getElementById('resetMessage');
+
+    if(password !== confirmPassword){
+      message.style.color = 'red';
+      message.textContent = 'Passwords do not match!';
+      return;
+    }
+
+    try {
+      const res = await fetch(`${apiBase}/reset-password`, {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({otp, password})
+      });
+      const data = await res.json();
+      message.style.color = res.ok ? 'green' : 'red';
+      message.textContent = data.message;
+
+      if(res.ok){
+        setTimeout(() => { resetForm.classList.add('hidden'); loginForm.classList.remove('hidden'); }, 1500);
+      }
+    } catch(err){
+      message.style.color = 'red';
+      message.textContent = 'Server error!';
+    }
+  });
+</script>
+
+</body>
+</html>
