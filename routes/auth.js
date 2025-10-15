@@ -1,6 +1,8 @@
+console.log("Looking for:", __dirname + '/../models/User.js');
+
 const express = require('express');
 const router = express.Router();
-const User = require('../models/User');
+const User = require('../../models/User.js');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
